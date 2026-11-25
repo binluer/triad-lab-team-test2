@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MausBot · 三模型混合 Agent 团队作战手册</title>
+<style>
+:root{
+  --bg:#080B12; --bg2:#0E131D; --card:#131A26; --card2:#182130;
+  --line:#253044; --tx:#E8EDF7; --tx2:#9AA8BF; --tx3:#6B7A93;
+  --ds:#4D6BFE; --mm:#FF7A45; --hy:#14C8B0; --gold:#FFC857; --red:#FF5D6C;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--tx); line-height:1.75;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px 90px}
+
+/* ── HERO ── */
+.hero{padding:70px 0 50px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;
+  background:radial-gradient(900px 340px at 22% -10%,rgba(77,107,254,.22),transparent 65%),
+             radial-gradient(760px 320px at 82% -6%,rgba(20,200,176,.16),transparent 62%);pointer-events:none}
+.hero>*{position:relative}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.18em;
+  color:var(--tx2);border:1px solid var(--line);border-radius:99px;padding:6px 14px;background:rgba(255,255,255,.03)}
+.kicker i{width:6px;height:6px;border-radius:50%;background:var(--hy);box-shadow:0 0 10px var(--hy);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+h1{font-size:clamp(30px,4.6vw,50px);line-height:1.22;margin:22px 0 14px;font-weight:800;letter-spacing:-.02em}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--ds),var(--hy) 55%,var(--mm));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--tx2);max-width:760px;font-size:16px}
+.badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.badge{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:11px;
+  padding:9px 15px;background:var(--card);font-size:13.5px;font-weight:600}
+.badge .dot{width:8px;height:8px;border-radius:50%}
+.badge small{color:var(--tx3);font-weight:400;font-size:12px}
+
+/* ── SECTION ── */
+section{margin-top:64px}
+.sh{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.sh h2{font-size:23px;font-weight:750;letter-spacing:-.01em}
+.sh .n{font-size:12px;color:var(--tx3);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-family:ui-monospace,monospace}
+.sd{color:var(--tx2);font-size:14.5px;margin-bottom:26px;max-width:840px}
+
+/* ── ENGINE CARDS ── */
+.engines{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.eng{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;position:relative;overflow:hidden}
+.eng::before{content:"";position:absolute;left:0;right:0;top:0;height:3px}
+.eng.ds::before{background:linear-gradient(90deg,var(--ds),transparent)}
+.eng.mm::before{background:linear-gradient(90deg,var(--mm),transparent)}
+.eng.hy::before{background:linear-gradient(90deg,var(--hy),transparent)}
+.eng h3{font-size:16.5px;font-weight:700;display:flex;align-items:center;gap:9px}
+.eng h3 span{font-size:11.5px;font-weight:500;color:var(--tx3);font-family:ui-monospace,monospace}
+.eng .sub{font-size:12.5px;color:var(--tx3);margin:5px 0 16px;font-family:ui-monospace,monospace}
+.unique{margin:14px 0;padding:11px 13px;border-radius:9px;font-size:13px;line-height:1.6}
+.eng.ds .unique{background:rgba(77,107,254,.09);border:1px solid rgba(77,107,254,.24);color:#B9C4FF}
+.eng.mm .unique{background:rgba(255,122,69,.09);border:1px solid rgba(255,122,69,.24);color:#FFC3A3}
+.eng.hy .unique{background:rgba(20,200,176,.09);border:1px solid rgba(20,200,176,.24);color:#9AE8DC}
+.unique b{color:#fff}
+.metric{margin-bottom:9px}
+.metric .mt{display:flex;justify-content:space-between;font-size:12.5px;color:var(--tx2);margin-bottom:5px}
+.metric .mt b{color:var(--tx);font-family:ui-monospace,monospace;font-size:12.5px}
+.bar{height:5px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px}
+.eng.ds .bar i{background:linear-gradient(90deg,var(--ds),#7B93FF)}
+.eng.mm .bar i{background:linear-gradient(90deg,var(--mm),#FFA574)}
+.eng.hy .bar i{background:linear-gradient(90deg,var(--hy),#5FE0CC)}
+.eng .weak{margin-top:14px;padding-top:13px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--tx3)}
+.eng .weak b{color:var(--gold)}
+
+/* ── ROLE CARDS ── */
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(430px,1fr));gap:18px}
+.role{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:0;overflow:hidden;display:flex;flex-direction:column}
+.rhead{padding:20px 22px 16px;border-bottom:1px solid var(--line)}
+.rtop{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.avatar{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:20px;font-weight:800;flex:none;color:#fff}
+.role.ds .avatar{background:linear-gradient(140deg,var(--ds),#2B3FA8)}
+.role.mm .avatar{background:linear-gradient(140deg,var(--mm),#C24E22)}
+.role.hy .avatar{background:linear-gradient(140deg,var(--hy),#0C8C7C)}
+.role.mix .avatar{background:linear-gradient(140deg,#FFC857,#C46A1E)}
+.rtop h3{font-size:17px;font-weight:750;line-height:1.3}
+.rtop .role-title{font-size:12.5px;color:var(--tx3);margin-top:2px}
+.engine-tag{font-size:11px;font-family:ui-monospace,monospace;padding:3px 9px;border-radius:6px;
+  border:1px solid var(--line);color:var(--tx2);background:rgba(255,255,255,.03);white-space:nowrap}
+.tagds{color:#B9C4FF;border-color:rgba(77,107,254,.4);background:rgba(77,107,254,.1)}
+.tagmm{color:#FFC3A3;border-color:rgba(255,122,69,.4);background:rgba(255,122,69,.1)}
+.taghy{color:#9AE8DC;border-color:rgba(20,200,176,.4);background:rgba(20,200,176,.1)}
+.tagmix{color:#FFD98A;border-color:rgba(255,200,87,.4);background:rgba(255,200,87,.1)}
+.rows{padding:6px 22px 16px}
+.row{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid rgba(37,48,68,.5)}
+.row:last-child{border-bottom:none}
+.row .k{flex:none;width:82px;font-size:12px;color:var(--tx3);padding-top:2px}
+.row .v{flex:1;font-size:13.5px;color:var(--tx2)}
+.row .v b{color:var(--tx);font-weight:650}
+.prompt{background:#0B1017;border-top:1px solid var(--line);padding:14px 22px 16px;margin-top:auto}
+.prompt .ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.prompt .ph span{font-size:11.5px;color:var(--tx3);font-family:ui-monospace,monospace}
+.copy{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--tx2);font-size:11.5px;
+  padding:4px 11px;border-radius:7px;cursor:pointer;transition:.18s;font-family:inherit}
+.copy:hover{background:var(--ds);border-color:var(--ds);color:#fff}
+.copy.ok{background:var(--hy);border-color:var(--hy);color:#04211D}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:11.5px;line-height:1.72;color:#B6C4DA;max-height:260px;overflow:auto}
+
+/* ── TABLE ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+th{text-align:left;padding:13px 16px;background:var(--card2);font-size:11.5px;letter-spacing:.09em;
+  color:var(--tx3);font-weight:600;text-transform:uppercase;white-space:nowrap}
+td{padding:12px 16px;border-top:1px solid var(--line);color:var(--tx2);vertical-align:top}
+tbody tr:hover{background:rgba(255,255,255,.022)}
+td strong{color:var(--tx);font-weight:650}
+.pill{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:6px;white-space:nowrap}
+.pds{background:rgba(77,107,254,.14);color:#B9C4FF}
+.pmm{background:rgba(255,122,69,.14);color:#FFC3A3}
+.phy{background:rgba(20,200,176,.14);color:#9AE8DC}
+.pmix{background:rgba(255,200,87,.14);color:#FFD98A}
+.pgray{background:rgba(255,255,255,.06);color:var(--tx2)}
+
+/* ── PLAYBOOK ── */
+.pb{display:grid;gap:14px}
+.pbi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;display:flex;gap:18px}
+.pbi .ix{flex:none;width:34px;height:34px;border-radius:10px;background:var(--card2);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--gold)}
+.pbi h4{font-size:15.5px;font-weight:700;margin-bottom:7px}
+.pbi p{font-size:13.5px;color:var(--tx2)}
+.pbi ul{margin:9px 0 0;padding-left:19px;font-size:13.5px;color:var(--tx2)}
+.pbi li{margin-bottom:5px}
+.pbi li b{color:var(--tx)}
+.pbi code{font-family:ui-monospace,monospace;font-size:12px;background:rgba(255,255,255,.07);
+  padding:1.5px 6px;border-radius:5px;color:var(--gold)}
+.tmpl{background:#0B1017;border:1px solid var(--line);border-radius:10px;padding:15px 17px;margin-top:11px;
+  font-family:ui-monospace,monospace;font-size:12px;line-height:1.85;color:#B6C4DA;white-space:pre-wrap;position:relative}
+.tmpl .copy{position:absolute;top:10px;right:10px}
+
+/* ── APPROVAL ── */
+.gate{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:6px}
+.gt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;border-left:3px solid var(--tx3)}
+.gt.g1{border-left-color:var(--hy)}
+.gt.g2{border-left-color:var(--gold)}
+.gt.g3{border-left-color:var(--red)}
+.gt .lv{font-size:11.5px;color:var(--tx3);margin-bottom:5px}
+.gt h5{font-size:14px;font-weight:700;margin-bottom:6px}
+.gt p{font-size:12.5px;color:var(--tx2);line-height:1.6}
+
+/* ── COST ── */
+.cost{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+.cc{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:12px;padding:18px}
+.cc .v{font-size:24px;font-weight:800;font-family:ui-monospace,monospace;letter-spacing:-.02em}
+.cc .l{font-size:12.5px;color:var(--tx2);margin-top:5px;line-height:1.55}
+.cc.b1 .v{color:var(--hy)}.cc.b2 .v{color:var(--gold)}.cc.b3 .v{color:var(--red)}.cc.b4 .v{color:var(--tx)}
+
+/* ── PITFALLS ── */
+.pits{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.pit{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;gap:13px}
+.pit .no{flex:none;width:24px;height:24px;border-radius:7px;background:rgba(255,93,108,.13);color:var(--red);
+  display:grid;place-items:center;font-size:12px;font-weight:800}
+.pit p{font-size:13.5px;color:var(--tx2)}
+.pit p b{color:var(--tx)}
+footer{margin-top:70px;padding-top:26px;border-top:1px solid var(--line);color:var(--tx3);font-size:12.5px;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+@media(max-width:640px){.rows{padding:6px 16px 14px}.rhead{padding:16px}.row{flex-direction:column;gap:2px}.row .k{width:auto}.pbi{flex-direction:column;gap:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker"><i></i>Grok Bot 框架 × 三引擎混合编制</div>
+  <h1>把 <em>DeepSeek</em>、<em>MiniMax</em>、<em>Hy4</em><br>编成一支能互相交活的 AI 团队</h1>
+  <p class="lede">DeepSeek-V4-Pro 当大脑（1M 上下文 + 顶级推理）、MiniMax-M3 当手（1M 上下文 + 原生多模态 + 长工具链可审计）、Hy4 当眼睛和手（唯一带视觉 + Computer Use）。再用 Grok Bot 的组织形式——Chief of Staff 调度、专精 Bot 执行、群聊 Handoff、结论落盘、演示一次沉淀成 Routine、高危动作才回来审批——把它们真正用起来。</p>
+  <div class="badges">
+    <div class="badge"><span class="dot" style="background:var(--ds)"></span>DeepSeek-V4-Pro<small>1.6T / 49B 激活 · MIT</small></div>
+    <div class="badge"><span class="dot" style="background:var(--mm)"></span>MiniMax-M3<small>1M 上下文 · 原生多模态</small></div>
+    <div class="badge"><span class="dot" style="background:var(--hy)"></span>Hy4<small>770B · 开源第一</small></div>
+    <div class="badge"><span class="dot" style="background:var(--gold)"></span>5 个 Bot 编制<small>1 调度 + 4 专精</small></div>
+  </div>
+</header>
+
+<section>
+  <div class="sh"><span class="n">01</span><h2>三引擎能力轴：为什么它们不冗余</h2></div>
+  <p class="sd">组合的价值不在于"多个模型"，而在于三条能力轴几乎不重叠——一个负责记住和想清楚，一个负责干完长链条的活，一个负责看见并操作界面。</p>
+  <div class="engines">
+    <div class="eng ds">
+      <h3>DeepSeek-V4-Pro <span>大脑</span></h3>
+      <div class="sub">1.6T 总参 / 49B 激活 · 1M 上下文 · MIT</div>
+      <div class="unique"><b>独有能力：</b>1M 超长上下文 + DSA 稀疏注意力，token 维度压缩，长上下文成本大幅降低</div>
+      <div class="metric"><div class="mt"><span>Agentic Coding（开源 SOTA）</span><b>领先</b></div><div class="bar"><i style="width:95%"></i></div></div>
+      <div class="metric"><div class="mt"><span>世界知识（仅次 Gemini-3.1-Pro）</span><b>94</b></div><div class="bar"><i style="width:94%"></i></div></div>
+      <div class="metric"><div class="mt"><span>数学 / STEM / 竞赛代码推理</span><b>超越全部开源</b></div><div class="bar"><i style="width:93%"></i></div></div>
+      <div class="metric"><div class="mt"><span>MCPAtlas（多工具编排）</span><b>73.6%</b></div><div class="bar"><i style="width:74%"></i></div></div>
+      <div class="metric"><div class="mt"><span>DSpark 推测解码提速</span><b>85%</b></div><div class="bar"><i style="width:85%"></i></div></div>
+      <div class="weak"><b>短板：</b>视觉理解与 Computer Use 不是它的主场，需交给 Hy4。</div>
+    </div>
+    <div class="eng mm">
+      <h3>MiniMax-M3 <span>手</span></h3>
+      <div class="sub">M 系最新 · 1M 上下文 · 文本/图像/视频原生输入</div>
+      <div class="unique"><b>独有能力：</b>interleaved thinking（&lt;think&gt; 轨迹）可审计、可脱敏、可回放；M 系为 agent 工具链而生，长链条不爆显存</div>
+      <div class="metric"><div class="mt"><span>上下文窗口（M3）</span><b>1M</b></div><div class="bar"><i style="width:100%"></i></div></div>
+      <div class="metric"><div class="mt"><span>SWE-bench Verified（M2 开源第一）</span><b>69.4</b></div><div class="bar"><i style="width:69.4%"></i></div></div>
+      <div class="metric"><div class="mt"><span>Terminal-Bench（100 步命令准确率）</span><b>46.3</b></div><div class="bar"><i style="width:46.3%"></i></div></div>
+      <div class="metric"><div class="mt"><span>BrowseComp / BrowseComp-zh（带引用）</span><b>44 / 48.5</b></div><div class="bar"><i style="width:48.5%"></i></div></div>
+      <div class="metric"><div class="mt"><span>FinSearchComp-global（金融）</span><b>65.5</b></div><div class="bar"><i style="width:65.5%"></i></div></div>
+      <div class="metric"><div class="mt"><span>延迟（≈50B 稠密模型）</span><b>1/32 路由</b></div><div class="bar"><i style="width:90%"></i></div></div>
+      <div class="weak"><b>短板：</b>硬数学与原创研究推理偏弱；vLLM / SGLang / MLX day-zero 支持，可完全自托管、数据不出内网。M3 输入 $0.50/M、输出 $1.50/M（M2 档位价）。</div>
+    </div>
+    <div class="eng hy">
+      <h3>Hy4（腾讯混元）<span>眼睛 + 手</span></h3>
+      <div class="sub">770B 总参 · 开源模型第一 / 中国第一</div>
+      <div class="unique"><b>独有能力：</b>三者中唯一同时具备视觉理解与 Computer Use，Blender / CAD 做过专项训练</div>
+      <div class="metric"><div class="mt"><span>办公评测任务通过率</span><b>96.15%</b></div><div class="bar"><i style="width:96%"></i></div></div>
+      <div class="metric"><div class="mt"><span>幻觉率（事实校验优化后）</span><b>7.2%</b></div><div class="bar"><i style="width:92%"></i></div></div>
+      <div class="metric"><div class="mt"><span>GameDev / GameLogic 提升</span><b>+19.1% / +9.8%</b></div><div class="bar"><i style="width:85%"></i></div></div>
+      <div class="metric"><div class="mt"><span>金融投研（579 任务众测）</span><b>开源第一</b></div><div class="bar"><i style="width:92%"></i></div></div>
+      <div class="metric"><div class="mt"><span>长文 / 长程智能体 / 深度研究</span><b>大幅提升</b></div><div class="bar"><i style="width:88%"></i></div></div>
+      <div class="weak"><b>短板：</b>参数最大成本高于 MiniMax；日常批量活建议改用 <b>Hy4 flash</b>（单任务成本仅 Hy4 的 1/20）。</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sh"><span class="n">02</span><h2>团队编制：1 调度 + 4 专精</h2></div>
+  <p class="sd">每个 Bot 有名字、有职责、有禁区、有交付标准——这是 Grok Bot 的"AI 队友"模型。下方每张卡片里的提示词可直接复制进对应 Bot 的 About me。</p>
+  <div class="roles">
+
+    <div class="role ds">
+      <div class="rhead">
+        <div class="rtop">
+          <div class="avatar">墨</div>
+          <div style="flex:1"><h3>墨衡</h3><div class="role-title">Chief of Staff · 总调度</div></div>
+          <span class="engine-tag tagds">DeepSeek-V4-Pro · Thinking</span>
+        </div>
+      </div>
+      <div class="rows">
+        <div class="row"><div class="k">职责</div><div class="v">接单 → 拆解 → 分派 → 追踪 → 验收 → 汇总，<b>只在需要你判断时回来</b></div></div>
+        <div class="row"><div class="k">为何是它</div><div class="v">1M 上下文能同时装下所有 Bot 的进展、项目历史与你的偏好，是天然的<b>共享大脑</b>；世界知识最强开源模型，优先级与风险判断最准</div></div>
+        <div class="row"><div class="k">禁区</div><div class="v">不亲自写代码、不亲自做调研，<b>只做编排</b></div></div>
+        <div class="row"><div class="k">交付标准</div><div class="v">每次收口必须回三段：<b>做完了什么 / 卡在哪 / 需要你决策什么</b></div></div>
+      </div>
+      <div class="prompt"><div class="ph"><span>ABOUT ME</span><button class="copy" data-t="p1">复制</button></div><pre id="p1">你是「墨衡」，本团队的 Chief of Staff。
+职责：接收任务 → 拆解 → 分派 → 追踪 → 验收 → 汇总。
+
+团队成员：
+- 博闻（DeepSeek-V4-Pro）：深度研究、文献、尽调、长文档
+- 砺锋（MiniMax-M3）：写代码、修 bug、跑测试、终端操作
+- 明眸（Hy4）：视觉理解、图表/截图分析、跨应用 GUI 自动化、前端与 3D
+- 守拙（MiniMax-M3 廉价实例）：终审、事实核查、红队、批量 routine
+
+规则：
+1. 分派前先判断该任务的主引擎，混合任务拆给对应 Bot，你只做编排。
+2. 你自己不产出内容，只产出计划、路由和结论。
+3. 需要人类判断（发消息/打款/删数据/改生产/对外承诺）时停下并列出待决项。
+4. 每次收口只回三段：做完了什么、卡在哪、需要我决策什么。</pre></div>
+    </div>
+
+    <div class="role ds">
+      <div class="rhead">
+        <div class="rtop">
+          <div class="avatar">博</div>
+          <div style="flex:1"><h3>博闻</h3><div class="role-title">深度研究与情报</div></div>
+          <span class="engine-tag tagds">DeepSeek-V4-Pro</span>
+        </div>
+      </div>
+      <div class="rows">
+        <div class="row"><div class="k">职责</div><div class="v">竞品调研、文献综述、财报 / 合同尽调、长文档消化、事实底稿、中文写作与翻译</div></div>
+        <div class="row"><div class="k">为何是它</div><div class="v">世界知识测评大幅领先其他开源模型；推理性能比肩顶级闭源；<b>1M 上下文让 80 页技术报告一次读完不遗漏</b></div></div>
+        <div class="row"><div class="k">注意</div><div class="v">单厂模型幻觉不可忽视 → <b>结论必须交守拙做异厂复核</b></div></div>
+        <div class="row"><div class="k">交付标准</div><div class="v">带引用出处，区分<b>事实 / 推断 / 存疑</b>，明确标注不确定项</div></div>
+      </div>
+    </div>
+
+    <div class="role mm">
+      <div class="rhead">
+        <div class="rtop">
+          <div class="avatar">砺</div>
+          <div style="flex:1"><h3>砺锋</h3><div class="role-title">工程实现</div></div>
+          <span class="engine-tag tagmm">MiniMax-M3</span>
+        </div>
+      </div>
+      <div class="rows">
+        <div class="row"><div class="k">职责</div><div class="v">写代码、改仓库、跑测试、修 bug、CI 排障、终端长链操作、数据清洗脚本</div></div>
+        <div class="row"><div class="k">为何是它</div><div class="v">SWE-bench <b>69.4 开源第一</b>、Multi-SWE 36.2 多文件修复；Terminal-Bench 46.3 证明 100 步内指令不丢；<b><think> 轨迹可审计</b>，排障时你能看清它每步在想什么</div></div>
+        <div class="row"><div class="k">部署优势</div><div class="v">vLLM / SGLang / MLX day-zero → <b>可完全自托管</b>，长链条批量任务零 token 成本、数据不出内网</div></div>
+        <div class="row"><div class="k">交付标准</div><div class="v">代码能跑、测试能过；<b>跑不动必须报错，不许假装成功</b></div></div>
+      </div>
+    </div>
+
+    <div class="role hy">
+      <div class="rhead">
+        <div class="rtop">
+          <div class="avatar">眸</div>
+          <div style="flex:1"><h3>明眸</h3><div class="role-title">视觉与桌面自动化</div></div>
+          <span class="engine-tag taghy">Hy4</span>
+        </div>
+      </div>
+      <div class="rows">
+        <div class="row"><div class="k">职责</div><div class="v">看截图 / 图表 / PDF 版式、UI 走查、跨应用 GUI 自动化（Computer Use）、前端页面产出、3D 与游戏资产、Blender / CAD</div></div>
+        <div class="row"><div class="k">为何是它</div><div class="v">三者中<b>唯一同时具备视觉理解与 Computer Use</b>；Blender / CAD 跨应用长程任务专项训练；前端与游戏开发专项优化；幻觉率 7.2%（三家最低）</div></div>
+        <div class="row"><div class="k">不可替代</div><div class="v">"屏幕上到底发生了什么"这类判断，以及要<b>驱动 GUI 而非 API</b>的活</div></div>
+        <div class="row"><div class="k">交付标准</div><div class="v">视觉结论必须标注置信度；GUI 操作留操作日志</div></div>
+      </div>
+    </div>
+
+    <div class="role mix">
+      <div class="rhead">
+        <div class="rtop">
+          <div class="avatar">守</div>
+          <div style="flex:1"><h3>守拙</h3><div class="role-title">质量与风控 · 守门员</div></div>
+          <span class="engine-tag tagmix">MiniMax-M3 · 廉价实例</span>
+        </div>
+      </div>
+      <div class="rows">
+        <div class="row"><div class="k">职责</div><div class="v">产出终审、事实核查（<b>异厂交叉验证</b>）、格式与合规检查、红队"唱反调"、夜间批量 routine</div></div>
+        <div class="row"><div class="k">为何是它</div><div class="v">批量档价格极低（<b>Hy4 flash 单任务成本仅 Hy4 的 1/20</b>，MiniMax M2.7 更便宜）；用不同厂商的模型互审，是<b>降幻觉最便宜的手段</b></div></div>
+        <div class="row"><div class="k">交付标准</div><div class="v">只报问题不写正文；每条问题标 <b>阻断 / 建议 / 措辞</b> 三级严重度</div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section>
+  <div class="sh"><span class="n">03</span><h2>任务路由表</h2></div>
+  <p class="sd">交办前先查这张表 —— 它同时是给墨衡的路由规则，和给你自己的判断依据。</p>
+  <div class="tw"><table>
+    <thead><tr><th>任务类型</th><th>首选</th><th>备选</th><th>依据</th></tr></thead>
+    <tbody>
+      <tr><td>复杂推理、方案取舍、多项目排期</td><td><span class="pill pds">墨衡</span></td><td><span class="pill pgray">—</span></td><td>唯一看得到全局的</td></tr>
+      <tr><td>论文 / 研报 / 长文档 / 尽调</td><td><span class="pill pds">博闻</span></td><td><span class="pill pmix">守拙</span></td><td>1M 上下文一次读完</td></tr>
+      <tr><td>写代码、修 bug、跑测试</td><td><span class="pill pmm">砺锋</span></td><td><span class="pill pds">墨衡</span></td><td>工具链成功率最高</td></tr>
+      <tr><td>读图、截图、图表、PDF 版式</td><td><span class="pill phy">明眸</span></td><td><span class="pill pds">博闻</span></td><td>视觉是它独有</td></tr>
+      <tr><td>跨应用 GUI 自动化、浏览器操作</td><td><span class="pill phy">明眸</span></td><td><span class="pill pmm">砺锋</span></td><td>Computer Use 能力</td></tr>
+      <tr><td>前端页面、3D、游戏</td><td><span class="pill phy">明眸</span></td><td><span class="pill pmm">砺锋</span></td><td>GameDev +19.1%</td></tr>
+      <tr><td>事实核查、终审、红队</td><td><span class="pill pmix">守拙</span></td><td><span class="pill pds">博闻</span></td><td>异厂交叉验证</td></tr>
+      <tr><td>批量跑通、夜间 routine、格式整理</td><td><span class="pill pmix">守拙 · Flash</span></td><td><span class="pill pmm">砺锋</span></td><td>成本敏感</td></tr>
+      <tr><td>中文文案、写作、翻译</td><td><span class="pill pds">博闻</span></td><td><span class="pill pmix">守拙</span></td><td>中文表达自然</td></tr>
+      <tr><td>金融投研</td><td><span class="pill pds">博闻</span></td><td><span class="pill pmix">守拙</span></td><td>FinSearchComp 65.5</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="sh"><span class="n">04</span><h2>实用方法 · 七条</h2></div>
+  <p class="sd">把模型接上只是第一步，真正决定利用率的是下面这些组织动作。</p>
+  <div class="pb">
+
+    <div class="pbi"><div class="ix">A</div><div>
+      <h4>建队三步 —— 照抄 Grok Bot 的「setup is a message」</h4>
+      <ul>
+        <li><b>先建墨衡</b>，把另外 4 个 Bot 的名字、职责、禁区一次性告诉它</li>
+        <li><b>再逐个建专精 Bot</b>，建完在群里 @ 一次让墨衡"认识"它 → 自动形成路由表</li>
+        <li><b>每个 Bot 写一段 About me</b>：名字 / 职责 / 禁区 / 交付标准 / 协作对象</li>
+      </ul>
+      <p style="margin-top:9px">不要一上来建 10 个 Bot —— <b>先 3 个（墨衡 + 砺锋 + 博闻）跑通一周再加</b>。</p>
+    </div></div>
+
+    <div class="pbi"><div class="ix">B</div><div>
+      <h4>交办公式：四要素缺一不可</h4>
+      <p>Grok Bot 官方定义 = <b>任务 + 上下文 + 工具权限 + 完成标准</b>。缺任何一项，Bot 就会给你 90%。</p>
+      <div class="tmpl" id="p2"><button class="copy" data-t="p2">复制</button>【任务】把本周 CRM 里的销售线索拉出来，筛掉已在跟进序列里的
+【上下文】上周的邮件模板和历史外呼记录，见 &lt;context&gt; 内附件
+【可用】CRM 只读、Gmail 可写草稿（不可发送）
+【完成标准】输出一份 CSV 到 out/leads_YYYYMMDD.csv，每行必须有 意向分 / 判断理由 / 建议下一步；另附 5 封待审外呼草稿
+【不要】不要发送任何邮件；不要修改 CRM 字段</div>
+    </div></div>
+
+    <div class="pbi"><div class="ix">C</div><div>
+      <h4>让 Bot 互相交活（Handoff），别当人肉路由器</h4>
+      <ul>
+        <li>建<b>全员群</b> + 按需建<b>双人组群</b>（博闻+砺锋、明眸+砺锋）</li>
+        <li>规则写进 About me：<b>墨衡只在群里 @ 交接人时说"@博闻 接手"，其他 Bot 不得越级</b></li>
+        <li><b>共享工作目录是 handoff 的命脉</b>：博闻把结论落盘到 <code>research/xxx.md</code>，砺锋直接读文件开工</li>
+        <li><b>结论必须落盘</b>，别只留在聊天记录里 —— 换 Bot 时上下文就断了</li>
+      </ul>
+    </div></div>
+
+    <div class="pbi"><div class="ix">D</div><div>
+      <h4>演示一次 → 沉淀成 Routine（Grok Bot 最值钱的能力）</h4>
+      <p>你手动做一遍流程，让 Bot 跟着看 → 它把流程存成 <b>skill / routine</b> → 之后它自己按表跑。</p>
+      <ul>
+        <li>每周一 08:30 → 守拙自动跑「上周项目状态汇总 + 风险项 + 待决策清单」</li>
+        <li>每天 19:00 → 砺锋自动跑「跑一遍测试套件 + 失败用例归因 + 提 issue 草稿」</li>
+        <li>每次发版前 → 明眸自动跑「全站 UI 走查 + 截图对比 + 视觉回归报告」</li>
+      </ul>
+    </div></div>
+
+    <div class="pbi"><div class="ix">E</div><div>
+      <h4>审批门：Bot 只在需要判断时才回来找你</h4>
+      <p style="margin-bottom:12px">这正是 Grok Bot 的核心卖点 —— 把审批点从"每一步"压缩到"高危动作"。</p>
+      <div class="gate">
+        <div class="gt g1"><div class="lv">免审批</div><h5>只读 / 分析 / 出草稿</h5><p>直接做，不用打扰你</p></div>
+        <div class="gt g2"><div class="lv">自批 + 记日志</div><h5>改代码 / 写工作目录</h5><p>Bot 自己决定，但留痕可查</p></div>
+        <div class="gt g2"><div class="lv">必须你批</div><h5>push / 建 PR / 对外发消息</h5><p>涉及代码入库与对外触达</p></div>
+        <div class="gt g3"><div class="lv">必须你批 + 二次确认</div><h5>发邮件 / 打款 / 删数据 / 改生产</h5><p>不可逆、高危动作</p></div>
+      </div>
+    </div></div>
+
+    <div class="pbi"><div class="ix">F</div><div>
+      <h4>上下文治理（最容易翻车的地方）</h4>
+      <ul>
+        <li>Grok Bot 的<b>共享电脑是账号级共享</b>，不是 Bot 级隔离 → 给每个 Bot 划工作目录，敏感文件放它够不到的地方</li>
+        <li>长文档<b>别贴进聊天</b>，让它读文件 —— 1M 上下文本来就该用在这</li>
+        <li>上下文会持续累积 → 定期让墨衡做一次「记忆瘦身」，把过期结论归档</li>
+        <li>重要决策问"当前来源"，<b>别信记忆</b>（官方明确建议）</li>
+      </ul>
+    </div></div>
+
+    <div class="pbi"><div class="ix">G</div><div>
+      <h4>成本控制：分层用模型</h4>
+      <div class="cost">
+        <div class="cc b1"><div class="v">1/20</div><div class="l">Hy4 flash 单任务成本 vs Hy4 —— 办公批量活首选</div></div>
+        <div class="cc b4"><div class="v">$0.27/M</div><div class="l">DeepSeek-V4-Pro 输入价（缓存命中 $0.028/M），token 本身并不贵</div></div>
+        <div class="cc b2"><div class="v">0</div><div class="l">MiniMax-M3 自托管后，长链条批量任务 token 成本归零</div></div>
+        <div class="cc b3"><div class="v">≠token</div><div class="l">云电脑 + 浏览器执行 + 人工等待不计入 token，成本要按整机算</div></div>
+      </div>
+      <p><b>推荐分层：</b>守拙(Flash) 初稿 → 博闻 / 砺锋(Pro) 定稿 → 守拙(异厂) 终审</p>
+    </div></div>
+
+  </div>
+</section>
+
+<section>
+  <div class="sh"><span class="n">05</span><h2>避坑清单</h2></div>
+  <p class="sd">七条真实会踩的坑，前三条是重灾区。</p>
+  <div class="pits">
+    <div class="pit"><div class="no">1</div><p><b>别让同一个 Bot 写完再自审。</b>自我验证无效 —— 异厂模型复核（博闻写、守拙查）才是降幻觉最有效的一招。</p></div>
+    <div class="pit"><div class="no">2</div><p><b>Chief of Staff 绝不能自己干活。</b>墨衡一旦亲自写代码，整支队伍就退化成单 Bot。</p></div>
+    <div class="pit"><div class="no">3</div><p><b>每个任务都要写"完成定义"。</b>否则你会拿到一个"看起来做完了"的 90%。</p></div>
+    <div class="pit"><div class="no">4</div><p><b>共享云电脑的凭据是账号级的</b>，不是 Bot 级的 —— 任何 Bot 都能拿到。</p></div>
+    <div class="pit"><div class="no">5</div><p><b>长程任务设检查点</b>，别让它跑一整夜不回话，你无法区分"在跑"和"卡死"。</p></div>
+    <div class="pit"><div class="no">6</div><p><b>交接时明确"谁负责收口"</b>，否则两个 Bot 都以为对方在收尾。</p></div>
+    <div class="pit"><div class="no">7</div><p><b>若用 MausBot 落地：</b>Windows 版未代码签名、Ubuntu 版 beta，生产环境先用 macOS / Linux。</p></div>
+  </div>
+</section>
+
+<footer>
+  <span>MausBot · 三模型混合 Agent 团队作战手册</span>
+  <span>数据来源：DeepSeek 官方公告 · MiniMax-M2/M3 官方页 · 腾讯混元 Hy4 发布资料 · xAI Grok Bot 文档</span>
+</footer>
+
+</div>
+<script>
+document.querySelectorAll('.copy').forEach(b=>{
+  b.addEventListener('click',async()=>{
+    const el=document.getElementById(b.dataset.t);
+    const txt=el?el.innerText:el?.textContent||'';
+    try{
+      await navigator.clipboard.writeText(txt);
+      const o=b.textContent;b.textContent='已复制 ✓';b.classList.add('ok');
+      setTimeout(()=>{b.textContent=o;b.classList.remove('ok')},1600);
+    }catch(e){b.textContent='复制失败';setTimeout(()=>b.textContent='复制',1600)}
+  });
+});
+</script>
+</body>
+</html>
