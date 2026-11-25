@@ -3,6 +3,9 @@
 用三款能力轴几乎不重叠的国产开源模型，编成一支能互相交活的五角色 AI 队伍。
 面向 MausBot（OpenMausBot），采用官方 **BotMRR Markdown v2** 格式，可直接导入。
 
+**场景：数据分析与研究。** 核心主张是 *口径先于计算* —— 先把指标口径写死，
+再动手取数；跑完必须能一键重跑；图表不许误导；结论不许越界。
+
 ---
 
 ## 为什么要分五个角色
@@ -14,8 +17,8 @@
 | **墨衡**<br>Chief of Staff | DeepSeek-V4-Pro | 1M 上下文装下全局，负责编排与验收；世界知识最强开源模型 |
 | **博闻**<br>深度研究 | DeepSeek-V4-Pro | 长文档一次读完不遗漏，推理比肩顶级闭源，负责带出处的结论 |
 | **砺锋**<br>工程实现 | MiniMax-M3 | SWE-bench 69.4（开源第一）、Terminal-Bench 46.3，长工具链不丢目标 |
-| **明眸**<br>视觉与桌面自动化 | Hy4 | 唯一同时具备**视觉理解 + Computer Use**，Blender/CAD 专项训练 |
-| **守拙**<br>质量与风控 | MiniMax-M3 · 廉价档 | 异厂交叉验证，负责挑毛病；廉价档位跑批量例行任务 |
+| **明眸**<br>图表与可视化审计 | Hy4 | 唯一同时具备**视觉理解 + Computer Use**，负责坐标轴截断、双轴可比性等误导性排查 |
+| **守拙**<br>数据质量与统计风控 | MiniMax-M3 · 廉价档 | 异厂交叉验证 + **统计陷阱排查**（多重比较、数据窥探、辛普森悖论…） |
 
 分工边界的意义不在"人多"，而在于**同一个模型既写又审没有意义**——守拙的独立性就是它的价值。
 
@@ -25,14 +28,18 @@
 triad-lab/
 ├── team.md                  团队定义（BotMRR Markdown v2）
 │                            5 agents / 3 rooms / 4 playbooks / 3 routines / 4 skills
-├── team.mausteam.json       旧版客户端兼容清单
 ├── README.md                安装与说明
 └── skills/
-    ├── task-routing/        任务路由：归类 → 写完成标准 → 分派 → 收口
-    ├── evidence-review/     证据复核：事实/推断/存疑三分法 + 分级问题清单
-    ├── ship-check/          交付前检查：证据 → 发布/不发布 → 回滚方案
-    └── ui-audit/            界面走查：真实渲染截图 + 置信度标注
+    ├── task-routing/        任务路由：归类 → 写完成标准（含重跑命令）→ 分派 → 收口
+    ├── metric-definition/   指标口径定义：分子分母、时间窗、版本与生效日期
+    ├── evidence-review/     证据复核：口径核对 + 统计陷阱排查 + 可复现性
+    ├── ship-check/          分析交付检查：数据/口径/复现/一致性体检
+    └── ui-audit/            图表与报告走查：视觉正确性 + 标注 + 数字一致性
 ```
+
+> `team.mausteam.json` 按官方规范移至 `compat/`（它本应是 CI 构建产物，
+> 官方明确写了 "Contributors never edit those files"）。旧版客户端导入时
+> 把该文件复制进团队文件夹即可，新版客户端不需要它。
 
 另有（不在团队文件夹内，团队包导入不含这些）：
 
@@ -78,7 +85,7 @@ triad-lab/
 
 ## 校验状态
 
-- ✅ `team.mausteam.json` 通过官方 `schema/team.schema.json` 严格校验（jsonschema）
+- ✅ `compat/team.mausteam.json` 通过官方 `schema/team.schema.json` 严格校验（jsonschema）
 - ✅ `team.md` frontmatter 必需字段齐全，agent key / color 枚举 / 引用关系全部合法
 - ✅ 4 个 `SKILL.md` frontmatter 合法
 - ✅ 三个端点连通性实测返回 401（非 404），确认 base_url 与模型 ID 正确
