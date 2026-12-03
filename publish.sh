@@ -256,8 +256,31 @@ print(json.dumps({"title": title, "head": head, "base": base,
 PY
 <<< "$PR_BODY")
 
-RESP=$(curl -s -X POST "${AUTH[@]}" -H "Content-Type: application/json" \
-  "https://api.github.com/repos/${OWNER}/${REPO}/pulls" -d "$PR_JSON")
+create_pr() {
+  curl -s -X POST "${AUTH[@]}" -H "Content-Type: application/json" \
+    "https://api.github.com/repos/${OWNER}/${REPO}/pulls" -d "$PR_JSON"
+}
+
+RESP=$(create_pr)
+
+# 422 且原因是「无共同祖先」→ 本地仓库与远程 base 不同源
+# （常见于重新 git init、从 zip 解压、或远程仓库是新建的）
+if printf '%s' "$RESP" | grep -q "no history in common"; then
+  warn "本地分支与远程 ${BASE} 没有共同祖先（本地仓库是独立初始化的）。"
+  info "自动把 ${BRANCH} 变基到远程 ${BASE} 之上 ..."
+  git fetch -q origin "$BASE" 2>/dev/null || true
+  if git rebase "origin/${BASE}" >/dev/null 2>&1; then
+    ok "变基完成，重新推送 ..."
+    git push -q --force-with-lease origin "$BRANCH" 2>/dev/null \
+      || TRIA_GH_TOKEN="$_GH_TOK" python3 "$SCRIPT_DIR/scripts/git_push_api.py" \
+           --owner "$OWNER" --repo "$REPO" --branch "$BRANCH" \
+           --base "$BASE" --message "$TITLE" >/dev/null 2>&1 \
+      || warn "变基后推送失败"
+    RESP=$(create_pr)
+  else
+    warn "自动变基失败，可手动处理：git rebase origin/${BASE}"
+  fi
+fi
 
 PR_URL=$(printf '%s' "$RESP" | python3 -c "
 import json,sys
