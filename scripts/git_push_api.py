@@ -9,9 +9,12 @@
     通常几秒内完成，且能精确控制提交内容。
 
 用法：
-    python3 scripts/git_push_api.py \
-        --token ghp_xxx --owner myuser --repo myrepo \
+    TRIA_GH_TOKEN=ghp_xxx python3 scripts/git_push_api.py \
+        --owner myuser --repo myrepo \
         --branch feat/xxx --base main --message "提交信息"
+
+注意：token 必须通过【环境变量 TRIA_GH_TOKEN】传入，不要用命令行参数——
+命令行参数会出现在 `ps aux` 进程列表里，同机其他用户可以直接看到。
 """
 
 import argparse
@@ -79,7 +82,6 @@ def scan_secrets(paths, root):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--token", required=True)
     ap.add_argument("--owner", required=True)
     ap.add_argument("--repo", required=True)
     ap.add_argument("--branch", required=True)
@@ -88,6 +90,13 @@ def main():
     ap.add_argument("--dir", default=".", help="本地仓库目录")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
+
+    # Token 从环境变量读取【而非命令行参数】——
+    # 命令行参数会出现在 `ps aux` 里，同机其他用户可直接看到。
+    token = os.environ.get("TRIA_GH_TOKEN", "")
+    if not token:
+        print("✗ 缺少环境变量 TRIA_GH_TOKEN", file=sys.stderr)
+        return 1
 
     root = os.path.abspath(args.dir)
     rapi = f"{API}/repos/{args.owner}/{args.repo}"
@@ -114,14 +123,14 @@ def main():
 
     # 3. 取基准分支
     try:
-        ref = req("GET", f"{rapi}/git/ref/heads/{args.base}", args.token)
+        ref = req("GET", f"{rapi}/git/ref/heads/{args.base}", token)
         base_sha = ref["object"]["sha"]
     except RuntimeError:
         # 基准分支不存在 → 用仓库的默认分支，再不行就用空树
         try:
-            info = req("GET", rapi, args.token)
+            info = req("GET", rapi, token)
             dbr = info.get("default_branch", "main")
-            ref = req("GET", f"{rapi}/git/ref/heads/{dbr}", args.token)
+            ref = req("GET", f"{rapi}/git/ref/heads/{dbr}", token)
             base_sha = ref["object"]["sha"]
             print(f"  基准分支 {args.base} 不存在，改用 {dbr}")
         except RuntimeError:
@@ -137,7 +146,7 @@ def main():
         with open(full, "rb") as fh:
             content = fh.read()
         mode = "100755" if os.access(full, os.X_OK) else "100644"
-        blob = req("POST", f"{rapi}/git/blobs", args.token, {
+        blob = req("POST", f"{rapi}/git/blobs", token, {
             "content": base64.b64encode(content).decode(),
             "encoding": "base64",
         })
@@ -152,21 +161,21 @@ def main():
     tree_body = {"tree": tree_items}
     if base_sha:
         tree_body["base_tree"] = base_sha
-    tree = req("POST", f"{rapi}/git/trees", args.token, tree_body)
+    tree = req("POST", f"{rapi}/git/trees", token, tree_body)
 
     # 5. 建 commit
     parents = [base_sha] if base_sha else []
     commit_body = {"message": args.message, "tree": tree["sha"]}
     if parents:
         commit_body["parents"] = parents
-    commit = req("POST", f"{rapi}/git/commits", args.token, commit_body)
+    commit = req("POST", f"{rapi}/git/commits", token, commit_body)
 
     # 6. 更新 ref（分支不存在则创建）
     try:
-        req("PATCH", f"{rapi}/git/refs/heads/{args.branch}", args.token, {"sha": commit["sha"]})
+        req("PATCH", f"{rapi}/git/refs/heads/{args.branch}", token, {"sha": commit["sha"]})
         action = "已更新"
     except RuntimeError:
-        req("POST", f"{rapi}/git/refs", args.token, {
+        req("POST", f"{rapi}/git/refs", token, {
             "ref": f"refs/heads/{args.branch}", "sha": commit["sha"],
         })
         action = "已创建"

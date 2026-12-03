@@ -121,10 +121,15 @@ echo "  值    : $(mask "$NEW_TOKEN")"
 # 确认它能用
 info "验证 token ..."
 if command -v curl >/dev/null 2>&1; then
-  CODE=$(curl -s -o /tmp/_tk.json -w "%{http_code}" \
-    -H "Authorization: Bearer ${NEW_TOKEN}" \
-    -H "Accept: application/vnd.github+json" \
-    https://api.github.com/user)
+  # token 走 --config 临时文件，避免出现在 ps 进程列表
+  _CFG="$(mktemp)"
+  {
+    echo 'header = "Authorization: Bearer '"${NEW_TOKEN}"'"'
+    echo 'header = "Accept: application/vnd.github+json"'
+  } > "$_CFG"
+  chmod 600 "$_CFG"
+  CODE=$(curl -s -o /tmp/_tk.json -w "%{http_code}" --config "$_CFG" https://api.github.com/user)
+  rm -f "$_CFG"
   if [ "$CODE" = "200" ]; then
     LOGIN=$(python3 -c "import json;print(json.load(open('/tmp/_tk.json')).get('login','?'))" 2>/dev/null || echo '?')
     ok "验证通过，身份：${LOGIN}"

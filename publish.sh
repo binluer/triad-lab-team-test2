@@ -115,7 +115,19 @@ info "Token 来源：${_TOK_SRC}（$(mask)）"
 command -v git >/dev/null || die "需要 git"
 command -v curl >/dev/null || die "需要 curl"
 
-AUTH=(-H "Authorization: Bearer ${_GH_TOK}" -H "Accept: application/vnd.github+json")
+# ── curl 认证头走临时配置文件 ────────────────────────────────
+# 直接用 curl -H "Authorization: Bearer $TOKEN" 会让 token 出现在
+# `ps aux` 进程列表里（同机其他用户可见）。改用 --config 从临时文件读取，
+# 调用结束后立即删除。
+_CURL_CFG="$(mktemp)"
+trap 'rm -f "$_CURL_CFG"' EXIT
+{
+  echo 'header = "Authorization: Bearer '"${_GH_TOK}"'"'
+  echo 'header = "Accept: application/vnd.github+json"'
+} > "$_CURL_CFG"
+chmod 600 "$_CURL_CFG"
+
+AUTH=(--config "$_CURL_CFG")
 
 # ── 1. 校验身份 ────────────────────────────────────────────
 info "校验 Token ..."
@@ -214,8 +226,9 @@ fi
 # ── 5. API 兜底推送 ────────────────────────────────────────
 if [ "$PUSH_OK" != "1" ]; then
   info "改用 GitHub API 推送（绕开 git 协议，适用于受限网络）..."
-  python3 "$SCRIPT_DIR/scripts/git_push_api.py" \
-    --token "$_GH_TOK" --owner "$OWNER" --repo "$REPO" \
+  # token 走环境变量，不走命令行参数（命令行会出现在 ps 进程列表）
+  TRIA_GH_TOKEN="$_GH_TOK" python3 "$SCRIPT_DIR/scripts/git_push_api.py" \
+    --owner "$OWNER" --repo "$REPO" \
     --branch "$BRANCH" --base "$BASE" --message "$TITLE" \
     || die "API 推送也失败了，请检查网络与仓库权限。"
   ok "API 推送成功"
