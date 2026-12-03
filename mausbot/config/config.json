@@ -1,0 +1,83 @@
+{
+  "_comment": "MausBot 自定义引擎实例。把本文件放到 ~/.openmausbot/config.json 的 instances 字段下，或直接合并进已有的 config.json。修改后必须重启应用（实例在启动时读取）。把 <你的KEY> 换成真实密钥。",
+  "_endpoints": {
+    "deepseek": "https://api.deepseek.com/v1",
+    "minimax-cn": "https://api.minimaxi.com/v1",
+    "minimax-intl": "https://api.minimax.io/v1",
+    "hunyuan-tokenhub": "https://api.hunyuan.cloud.tencent.com/v1",
+    "hunyuan-maas": "https://tokenhub.tencentmaas.com/v1",
+    "hunyuan-token-plan": "https://tokenhub.tencentmaas.com/plan/v3"
+  },
+  "instances": {
+    "deepseek-v4": {
+      "driver": "openai-compat",
+      "displayName": "DeepSeek V4",
+      "accentColor": "#4D6BFE",
+      "icon": { "kind": "preset", "preset": "deepseek" },
+      "environment": {
+        "DEEPSEEK_API_KEY": "<你的KEY>"
+      },
+      "config": {
+        "url": "https://api.deepseek.com/v1",
+        "apiKeyEnv": "DEEPSEEK_API_KEY",
+        "model": "deepseek-v4-pro"
+      },
+      "enabled": true
+    },
+
+    "minimax-m3": {
+      "driver": "openai-compat",
+      "displayName": "MiniMax M3",
+      "accentColor": "#FF7A45",
+      "environment": {
+        "MINIMAX_API_KEY": "<你的KEY>"
+      },
+      "config": {
+        "url": "https://api.minimaxi.com/v1",
+        "apiKeyEnv": "MINIMAX_API_KEY",
+        "model": "MiniMax-M3"
+      },
+      "enabled": true
+    },
+
+    "minimax-m3-flash": {
+      "_comment": "成本敏感的批量活走这个实例。若平台没有独立的 Flash 模型 ID，删掉本条，改用 minimax-m3。",
+      "driver": "openai-compat",
+      "displayName": "MiniMax M3 · Batch",
+      "accentColor": "#FFA574",
+      "environment": {
+        "MINIMAX_API_KEY": "<你的KEY>"
+      },
+      "config": {
+        "url": "https://api.minimaxi.com/v1",
+        "apiKeyEnv": "MINIMAX_API_KEY",
+        "model": "MiniMax-M2.7"
+      },
+      "enabled": true
+    },
+
+    "hy4": {
+      "driver": "openai-compat",
+      "displayName": "Hy4",
+      "accentColor": "#14C8B0",
+      "environment": {
+        "HUNYUAN_API_KEY": "<你的KEY>"
+      },
+      "config": {
+        "url": "https://api.hunyuan.cloud.tencent.com/v1",
+        "apiKeyEnv": "HUNYUAN_API_KEY",
+        "model": "hy4"
+      },
+      "enabled": true
+    }
+  },
+
+  "_notes": [
+    "openai-compat 驱动会在启动时尝试读取端点的 /models 列表；读不到也会保留 config.model 作为自定义选项。",
+    "apiKeyEnv 指向 environment 里的键名，因此多个实例可以各自持有不同密钥而互不冲突。",
+    "如果某个模型不支持工具调用，把该实例的 config.tools 设为 false，否则 agent 回合会失败。",
+    "Hy4 走腾讯云 TokenHub，密钥需在 TokenHub / MaaS 控制台创建，且访问范围要勾选 hy4。",
+    "DeepSeek 的 deepseek-chat 与 deepseek-reasoner 已于 2026-07-24 下线，请使用 deepseek-v4-pro / deepseek-v4-flash。",
+    "国内 MiniMax 走 api.minimaxi.com，海外走 api.minimax.io，模型 ID 相同。"
+  ]
+}
