@@ -201,3 +201,5 @@ bash mausbot/install.sh
 2. `evidence-review` —— 让另一个厂商的模型来挑毛病（异厂交叉验证是降幻觉与降统计陷阱最便宜的手段）
 
 先让 3 个角色跑通一周，再加第 4、第 5 个。
+
+<!-- test change 1796317032 -->
